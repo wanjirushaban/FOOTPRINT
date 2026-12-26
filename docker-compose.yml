@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: footprint_user
+      POSTGRES_PASSWORD: footprint_pass
+      POSTGRES_DB: footprint_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - footprint_pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://footprint_user:footprint_pass@db:5432/footprint_db
+      SECRET_KEY: change-this-to-a-random-secret-in-production
+    depends_on:
+      - db
+
+volumes:
+  footprint_pgdata:
